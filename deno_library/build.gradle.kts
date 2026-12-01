@@ -156,14 +156,11 @@ val zipMavenPublication by tasks.registering(Zip::class) {
                     val md5File = file("${file.absolutePath}.md5")
                     val sha1File = file("${file.absolutePath}.sha1")
 
-                    if (!md5File.exists()) {
-                        val md5 = MessageDigest.getInstance("MD5").digest(file.readBytes())
-                        md5File.writeText(md5.joinToString("") { "%02x".format(it) })
-                    }
-                    if (!sha1File.exists()) {
-                        val sha1 = MessageDigest.getInstance("SHA-1").digest(file.readBytes())
-                        sha1File.writeText(sha1.joinToString("") { "%02x".format(it) })
-                    }
+                    // always rewrite: a republish of the same version replaces the files but would keep stale checksums
+                    val md5 = MessageDigest.getInstance("MD5").digest(file.readBytes())
+                    md5File.writeText(md5.joinToString("") { "%02x".format(it) })
+                    val sha1 = MessageDigest.getInstance("SHA-1").digest(file.readBytes())
+                    sha1File.writeText(sha1.joinToString("") { "%02x".format(it) })
                 }
             }
         }

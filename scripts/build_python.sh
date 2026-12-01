@@ -538,6 +538,13 @@ for ARCH in "${ARCHITECTURES[@]}"; do
         info "pip CA file -> copy of certifi's cacert.pem"
     fi
 
+    # termux points subprocess's shell at its own prefix, which doesn't exist in the app.
+    # Restore upstream CPython's Android value so subprocess(shell=True) / yt-dlp --exec work.
+    # (posixpath.defpath has the same termux path, but posixpath is frozen into libpython, so a .py edit is ignored.)
+    sed -i "s|unix_shell = ('/data/data/com.termux/files/usr/bin/sh')|unix_shell = '/system/bin/sh'|" "${pydir}/subprocess.py"
+    ! grep -q 'com\.termux' "${pydir}/subprocess.py" \
+        || die "termux shell path still in subprocess.py for $ARCH (termux patch changed?)"
+
     # Prune build-only files from the zipped usr/lib (headers in usr/include are not zipped anyway).
     rm -rf "${PREFIX_DIR}/lib/pkgconfig" "${PREFIX_DIR}/lib/cmake" "${pydir}/test"
     find "${PREFIX_DIR}/lib" -type f -name '*.a' -delete
